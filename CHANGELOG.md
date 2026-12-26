@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1
+
+- Git range: v0.3.0..24b049adc73f8e180c991ce645d1c16c74b62032
+- Manifest format: 0.3
+- Diagnostic codes: none
+- Stable Engine release prepared from the reviewed source range above.
+
 ## v0.3.0
 
 - Git range: v0.2.0..2cca844ec392ffc2857b6491aa48672eb4ed748a
