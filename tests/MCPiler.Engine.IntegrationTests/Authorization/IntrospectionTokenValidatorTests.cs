@@ -831,8 +831,8 @@ public sealed class IntrospectionTokenValidatorTests
         Assert.Equal(callsAtBound, handler.Calls);
 
         gate.SetResult();
-        await Task.WhenAll(held);
-        Assert.All(held, task => Assert.True(task.Result.Active));
+        TokenVerification[] completed = await Task.WhenAll(held);
+        Assert.All(completed, verification => Assert.True(verification.Active));
 
         for (var attempt = 0; attempt < 200 && validator.AdmittedInFlightCount != 0; attempt++)
         {

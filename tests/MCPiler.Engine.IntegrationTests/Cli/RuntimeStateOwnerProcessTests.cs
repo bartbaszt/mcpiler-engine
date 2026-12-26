@@ -232,13 +232,14 @@ public sealed class RuntimeStateOwnerProcessTests : IDisposable
         {
             await child.WaitForStderrLineAsync("stdio", TestContext.Current.CancellationToken);
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException ex)
         {
             EngineCliOutcome outcome = await child.CompleteAsync(TestContext.Current.CancellationToken);
             // Do not reproduce child output: later fixtures may contain secret canaries.
             throw new InvalidOperationException(
                 $"Fixture child exited with code {outcome.ExitCode} before the expected stdio readiness marker. "
-                + $"Captured stdout length: {outcome.Stdout.Length}; stderr length: {outcome.Stderr.Length}.");
+                + $"Captured stdout length: {outcome.Stdout.Length}; stderr length: {outcome.Stderr.Length}.",
+                ex);
         }
     }
 

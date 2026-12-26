@@ -14,11 +14,11 @@ The stable Engine-side contract is documented separately in [hosting.md](hosting
 # What MCPiler Engine exposes
 
 The current Engine source uses the official .NET Model Context Protocol SDK packages
-**ModelContextProtocol.AspNetCore 2.2.0** and **ModelContextProtocol.Core 2.2.0**.
+**ModelContextProtocol.AspNetCore 2.5.0** and **ModelContextProtocol.Core 2.5.0**.
 
 ## Protocol-revision behavior
 
-The C# SDK 2.2.0 release explicitly adds hybrid Streamable HTTP serving so the
+The C# SDK 2.2.0 release (included in the current 2.5.0 pin) explicitly adds hybrid Streamable HTTP serving so the
 **2025-11-25** initialize/session protocol family and the **2026-07-28** stateless protocol revision
 can share one endpoint. Engine configures the SDK with **StatefulForInitializeClients**: clients
 using the initialize-era flow get the stateful session behavior Engine needs, while modern
@@ -36,7 +36,7 @@ Practical rule:
   by the Engine release.
 
 Current SDK release reference:
-https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.2.0
+https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.5.0
 
 Engine exposes:
 

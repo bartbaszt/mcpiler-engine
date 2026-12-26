@@ -333,7 +333,7 @@ public sealed class OAuthOperatorRelayTests : IDisposable
             progress,
             outcomes);
 
-        string authorizationUrl = await progress.AuthorizationUrl;
+        string authorizationUrl = await progress.WaitForAuthorizationUrlAsync(Token);
 
         // The command line prints the URL the serving process built and never the verifier.
         Assert.Contains("code_challenge_method=S256", authorizationUrl, StringComparison.Ordinal);
@@ -1064,7 +1064,10 @@ public sealed class OAuthOperatorRelayTests : IDisposable
             }
         }
 
-        internal Task<string> AuthorizationUrl => _authorizationUrl.Task;
+        internal async Task<string> WaitForAuthorizationUrlAsync(CancellationToken cancellationToken)
+        {
+            return await _authorizationUrl.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
 
         public override void Write(char value)
         {

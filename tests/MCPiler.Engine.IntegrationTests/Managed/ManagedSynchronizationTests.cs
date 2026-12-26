@@ -1743,7 +1743,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
 
         // The Platform refuses the report at first, so the rotation stays queued and the count must
         // keep being reported rather than silently reading as converged.
-        platform.OnReconcile = _ => Response.Status(HttpStatusCode.ServiceUnavailable);
+        platform.OnReconcile = _ => Task.FromResult(Response.Status(HttpStatusCode.ServiceUnavailable));
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
 
@@ -1771,7 +1771,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
             request["pendingReconciliationCount"]?.GetValue<int>() == 1));
 
         // The Platform accepts the report, so the queue empties and the count returns to zero.
-        platform.OnReconcile = _ => Response.Status(HttpStatusCode.OK, "{\"outcome\":\"recorded\"}");
+        platform.OnReconcile = _ => Task.FromResult(Response.Status(HttpStatusCode.OK, "{\"outcome\":\"recorded\"}"));
 
         await process.Worker.ReconcilePendingAsync(TestContext.Current.CancellationToken);
 
@@ -1808,9 +1808,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
                 reconciliations.Add(JsonNode.Parse(body)!.AsObject());
             }
 
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
@@ -1891,7 +1891,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         // evicts it; the test releases the gate once the overflow is in place.
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        platform.OnReconcile = body =>
+        platform.OnReconcile = async body =>
         {
             lock (reconciliations)
             {
@@ -1899,7 +1899,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
             }
 
             entered.TrySetResult();
-            release.Task.GetAwaiter().GetResult();
+            await release.Task.WaitAsync(TimeSpan.FromSeconds(30), Token).ConfigureAwait(false);
 
             return Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
@@ -1993,9 +1993,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
                 reconciliations.Add(JsonNode.Parse(body)!.AsObject());
             }
 
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
@@ -2064,9 +2064,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         platform.OnReconcile = _ =>
         {
             Interlocked.Increment(ref attempts);
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         // No runtime state configured: nothing durably backs a rotation here.
@@ -2096,7 +2096,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         platform.OnReconcile = _ =>
         {
             Interlocked.Increment(ref attempts);
-            return Response.Status(HttpStatusCode.ServiceUnavailable);
+            return Task.FromResult(Response.Status(HttpStatusCode.ServiceUnavailable));
         };
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
@@ -2143,12 +2143,12 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
             // confirmed revision instead of treating the lost response as a terminal divergence (R11.6).
             if (Interlocked.Increment(ref attempts) == 1)
             {
-                return Response.Status(HttpStatusCode.ServiceUnavailable);
+                return Task.FromResult(Response.Status(HttpStatusCode.ServiceUnavailable));
             }
 
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
@@ -2263,9 +2263,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
                 reconciliations.Add(JsonNode.Parse(body)!.AsObject());
             }
 
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         // First process commits R1 for the declared slot, then stops before reconciling.
@@ -2343,9 +2343,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
                 reconciliations.Add(JsonNode.Parse(body)!.AsObject());
             }
 
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         (ManagedGenerationLoader first, FileMutableSlotStore firstSlots) =
@@ -2402,9 +2402,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         var generation = Generation(GenerationId1, ServedManifests.OneSurface, prefix: "/mcp/connector");
 
         await using var platform = await PlatformAsync(_ => Response.Generation(generation));
-        platform.OnReconcile = _ => Response.Bytes(
+        platform.OnReconcile = _ => Task.FromResult(Response.Bytes(
             JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-            isGeneration: false);
+            isGeneration: false));
 
         (ManagedGenerationLoader loader, FileMutableSlotStore slots) = await OpenLoaderWithStateAsync();
         await using var process = await StartAsync(platform, loader);
@@ -2678,9 +2678,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         {
             JsonObject report = JsonNode.Parse(body)!.AsObject();
             reconciledSlots.Enqueue(report["slot"]!.GetValue<string>());
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         string stateRoot = Path.Combine(_root, "state-readfail-" + Guid.NewGuid().ToString("N"));
@@ -2904,9 +2904,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         {
             JsonObject report = JsonNode.Parse(body)!.AsObject();
             reconciledSlots.Enqueue(report["slot"]!.GetValue<string>());
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         string stateRoot = Path.Combine(_root, "state-initfail-" + Guid.NewGuid().ToString("N"));
@@ -3245,8 +3245,11 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
 
         // The running host observes the reset: no restart, no new activation.
         await WaitForAsync(
-            () => http.GetAsync(engine.At(HealthEndpoints.ManagedPath), Token).GetAwaiter().GetResult().StatusCode
-                == HttpStatusCode.OK,
+            async () =>
+            {
+                using HttpResponseMessage response = await http.GetAsync(engine.At(HealthEndpoints.ManagedPath), Token);
+                return response.StatusCode == HttpStatusCode.OK;
+            },
             () => "The running host did not observe the reset of the corrupt journal.");
         Assert.Equal(GenerationId1, engine.Worker.ActiveGenerationId);
         Assert.Equal(1, DiagnosticsContaining(engine, "activated generation"));
@@ -3363,9 +3366,9 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         platform.OnReconcile = body =>
         {
             reports.Enqueue(JsonNode.Parse(body)!.AsObject());
-            return Response.Bytes(
+            return Task.FromResult(Response.Bytes(
                 JsonSerializer.SerializeToUtf8Bytes(new { outcome = "recorded" }),
-                isGeneration: false);
+                isGeneration: false));
         };
 
         string stateRoot = Path.Combine(_root, "state-r171-" + Guid.NewGuid().ToString("N"));
@@ -3817,6 +3820,21 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         Assert.Fail(explain?.Invoke() ?? "The condition was not met within the bounded wait.");
     }
 
+    private async Task WaitForAsync(Func<Task<bool>> condition, Func<string>? explain = null)
+    {
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            if (await condition())
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(25), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Fail(explain?.Invoke() ?? "The condition was not met within the bounded wait.");
+    }
+
     public async ValueTask DisposeAsync()
     {
         foreach (ManagedProcess process in _processes)
@@ -3960,7 +3978,8 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
         public ConcurrentQueue<string?> ReconcileSessionEpochHeaders { get; } = new();
 
         /// <summary>Handles a reconciliation report; assigned by the test before the process starts.</summary>
-        public Func<string, Response> OnReconcile { get; set; } = _ => Response.Status(HttpStatusCode.ServiceUnavailable);
+        public Func<string, Task<Response>> OnReconcile { get; set; } =
+            _ => Task.FromResult(Response.Status(HttpStatusCode.ServiceUnavailable));
 
         public static async Task<PlatformStandIn> StartAsync(
             string secretFile,
@@ -4033,7 +4052,7 @@ public sealed class ManagedSynchronizationTests : IAsyncDisposable
                 standIn.ReconcileSessionEpochHeaders.Enqueue(
                     string.IsNullOrEmpty(reconcileEpoch) ? null : reconcileEpoch);
 
-                Response response = standIn.OnReconcile(body);
+                Response response = await standIn.OnReconcile(body);
 
                 context.Response.StatusCode = response.StatusCode;
 
