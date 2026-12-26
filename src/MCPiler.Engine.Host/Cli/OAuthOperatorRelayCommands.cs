@@ -348,9 +348,11 @@ internal static class OAuthOperatorRelayCommands
         {
             return (status, JsonSerializer.Deserialize<T>(payload, Json));
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
-            throw new HttpRequestException($"The operator channel answered {status} with a body this command could not read.");
+            throw new HttpRequestException(
+                $"The operator channel answered {status} with a body this command could not read.",
+                ex);
         }
     }
 

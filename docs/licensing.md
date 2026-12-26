@@ -36,9 +36,9 @@ licence does not replace them.
 The current Engine runtime graph includes the following official NuGet binary releases from
 the JSON-Everything project:
 
-- `JsonSchema.Net 9.4.0`
-- `JsonPointer.Net 7.0.2`
-- `Json.More.Net 3.0.1`
+- `JsonSchema.Net 9.7.3`
+- `JsonPointer.Net 7.1.1`
+- `Json.More.Net 3.1.1`
 
 Their source project publishes an [MIT licence](https://github.com/json-everything/json-everything/blob/master/LICENSE).
 The upstream project also publishes an

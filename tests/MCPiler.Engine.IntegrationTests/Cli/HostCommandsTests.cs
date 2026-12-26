@@ -1568,7 +1568,7 @@ public sealed class HostCommandsTests : IDisposable
             cancellationToken,
             progress);
 
-        string authorizationUrl = await progress.AuthorizationUrl.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
+        string authorizationUrl = await progress.WaitForAuthorizationUrlAsync(TimeSpan.FromSeconds(15), cancellationToken);
         string state = QueryValue(new Uri(authorizationUrl), "state");
 
         using var client = new HttpClient();
@@ -1659,7 +1659,7 @@ public sealed class HostCommandsTests : IDisposable
             interrupted.Token,
             progress);
 
-        await progress.AuthorizationUrl.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
+        await progress.WaitForAuthorizationUrlAsync(TimeSpan.FromSeconds(15), cancellationToken);
 
         interrupted.Cancel();
 
@@ -1754,7 +1754,10 @@ public sealed class HostCommandsTests : IDisposable
 
         public override Encoding Encoding => Encoding.UTF8;
 
-        public Task<string> AuthorizationUrl => _authorizationUrl.Task;
+        public async Task<string> WaitForAuthorizationUrlAsync(TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            return await _authorizationUrl.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+        }
 
         public override void Write(char value) => Write(value.ToString());
 

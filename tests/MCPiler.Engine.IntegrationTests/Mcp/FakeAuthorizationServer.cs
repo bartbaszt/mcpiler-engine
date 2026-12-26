@@ -87,8 +87,11 @@ internal sealed class FakeAuthorizationServer : IAsyncDisposable
         private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _armed;
 
-        /// <summary>Completes after a gated <c>/introspect</c> request has passed authentication.</summary>
-        public Task Reached => _reached.Task;
+        /// <summary>Waits until a gated <c>/introspect</c> request has passed authentication.</summary>
+        public async Task WaitForReachedAsync(TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            await _reached.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+        }
 
         /// <summary>Releases the blocked introspection request.</summary>
         public void Release() => _release.TrySetResult();

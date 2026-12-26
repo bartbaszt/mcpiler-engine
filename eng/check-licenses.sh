@@ -44,9 +44,9 @@ import sys
 items = json.load(open(sys.argv[1], encoding="utf-8-sig"))
 actual = {(item["PackageId"], item["PackageVersion"], item["License"]) for item in items}
 expected_exceptions = {
-    ("Json.More.Net", "3.0.1", "MCPILER-APPROVED-OSMFEULA"),
-    ("JsonPointer.Net", "7.0.2", "MCPILER-APPROVED-OSMFEULA"),
-    ("JsonSchema.Net", "9.4.0", "MCPILER-APPROVED-OSMFEULA"),
+    ("Json.More.Net", "3.1.1", "MCPILER-APPROVED-OSMFEULA"),
+    ("JsonPointer.Net", "7.1.1", "MCPILER-APPROVED-OSMFEULA"),
+    ("JsonSchema.Net", "9.7.3", "MCPILER-APPROVED-OSMFEULA"),
 }
 actual_exceptions = {row for row in actual if row[2] == "MCPILER-APPROVED-OSMFEULA"}
 if actual_exceptions != expected_exceptions:

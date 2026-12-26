@@ -14,9 +14,9 @@
   </PropertyGroup>
 
   <ItemGroup Label="Analyzers">
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.167" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.362" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.7.23" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
   </ItemGroup>
 
   <ItemGroup Label="Runtime">
@@ -27,8 +27,8 @@
       contract, which is the divergence this whole split exists to avoid. Same package and
       same version the Studio consumes, deliberately.
     -->
-    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
-    <PackageVersion Include="ModelContextProtocol.Core" Version="2.2.0" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.5.0" />
 
     <!--
       Runtime as of the MCP host. Two obligations need a real evaluator: validating
@@ -38,13 +38,13 @@
 
       It remains the evaluator the schema tests use, which is the point: the published
       JSON Schemas under schemas/ and the readers in Manifest/Loading are checked against
-      the same semantics the runtime applies. The official 9.4.0 binary is distributed
+      the same semantics the runtime applies. The official 9.7.3 binary is distributed
       under the reviewed OSMFEULA terms recorded by Engine's exact-version release licence
       policy; do not relabel the package binary as MIT. It is the same evaluator the Studio
       uses, so the two implementations agree on JSON Schema by construction rather than by
       comparison.
     -->
-    <PackageVersion Include="JsonSchema.Net" Version="9.4.0" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
 
     <!--
       Runtime as of the output projection profile. Two obligations need a real JMESPath
@@ -65,11 +65,11 @@
       deployable's configured token-validation mode; introspection mode ships without
       reaching it.
     -->
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.22.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <PackageVersion Include="xunit.v3" Version="4.0.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
 </Project>

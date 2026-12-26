@@ -173,7 +173,7 @@ internal sealed class ResponseFlightLease : IDisposable
             throw new InvalidOperationException("A producer cannot wait on its own flight.");
         }
 
-        return await _state.Completion.WaitAsync(cancellationToken).ConfigureAwait(false);
+        return await _state.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     internal void Publish(ResponseCacheEnvelope? admittedEnvelope)
@@ -219,7 +219,10 @@ internal sealed class ResponseFlightState
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _waiterCount;
 
-    internal Task<ResponseCacheEnvelope?> Completion => _completion.Task;
+    internal async Task<ResponseCacheEnvelope?> WaitAsync(CancellationToken cancellationToken)
+    {
+        return await _completion.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
 
     internal int WaiterCount => Volatile.Read(ref _waiterCount);
 

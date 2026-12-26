@@ -409,7 +409,7 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
 
             gate.Arm();
             Task<McpExchange> pending = session.RequestAsync("tools/list", 2, Token);
-            await gate.Reached.WaitAsync(TimeSpan.FromSeconds(10), Token);
+            await gate.WaitForReachedAsync(TimeSpan.FromSeconds(10), Token);
 
             EngineGeneration superseded = listener.Manager.Current!;
             EngineGeneration candidate = listener.NewGeneration(
@@ -505,7 +505,7 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
 
             gate.Arm();
             Task<McpExchange> pending = session.CallAsync("probe", "{}", 2, Token);
-            await gate.Reached.WaitAsync(TimeSpan.FromSeconds(10), Token);
+            await gate.WaitForReachedAsync(TimeSpan.FromSeconds(10), Token);
 
             EngineGeneration superseded = listener.Manager.Current!;
             EngineGeneration candidate = listener.NewGeneration(
@@ -566,7 +566,7 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
 
         gate.Arm();
         Task<HttpResponseMessage> pending = http.SendAsync(request, Token);
-        Task reached = gate.Reached.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        Task reached = gate.WaitForReachedAsync(TimeSpan.FromSeconds(10), Token);
         Task first = await Task.WhenAny(reached, pending);
         if (ReferenceEquals(first, pending))
         {
@@ -634,7 +634,7 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
             request,
             HttpCompletionOption.ResponseHeadersRead,
             Token);
-        await gate.Reached.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        await gate.WaitForReachedAsync(TimeSpan.FromSeconds(10), Token);
 
         EngineGeneration candidate = listener.NewGeneration(
             Load("/api", ServedManifests.ProtectedOneSurface, g1Store));
@@ -865,7 +865,7 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
 
             using HttpClient http = new();
             Task<HttpResponseMessage> pending = http.SendAsync(request, Token);
-            await content.PrefixWritten.WaitAsync(Token);
+            await content.WaitForPrefixWrittenAsync(Token);
 
             EngineGeneration superseded = listener.Manager.Current!;
             // The client-side write completing does not prove the server has admitted this HTTP
@@ -1459,7 +1459,10 @@ public sealed class EngineGenerationActivationTests : IAsyncDisposable
             _testCancellation = testCancellation;
         }
 
-        internal Task PrefixWritten => _prefixWritten.Task;
+        internal async Task WaitForPrefixWrittenAsync(CancellationToken cancellationToken)
+        {
+            await _prefixWritten.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
 
         internal void Release() => _release.TrySetResult();
 
